@@ -204,6 +204,7 @@ Bearings invocation examples:
 - `/bearings file include PRs` combines the dated report with live PR enrichment.
 
 Agent-only reference skills live under `.agents/skills/` and are loaded by firstmate at the trigger points named in [`AGENTS.md`](AGENTS.md).
+For visible front-end work, Firstmate loads `frontend-experience-design` so future websites, apps, dashboards, landing pages, visualizations, and UI-heavy features start from an open-source UI/UX Pro Max-inspired design foundation with Framer Motion-style interaction guidance, unless you ask for a plain or headless implementation.
 
 ### Two-tier skill layout
 
