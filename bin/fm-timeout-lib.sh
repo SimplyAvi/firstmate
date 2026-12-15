@@ -87,12 +87,18 @@
 # bounded child its own process group before signaling its negative pid.
 set -u
 
-# Print the PATH path of timeout, else gtimeout, when that path is executable.
+# Print the PATH path of timeout, else gtimeout, when that path is executable
+# AND can actually run on this host.
+# An installed binary built for another CPU architecture satisfies -x but fails
+# exec with status 126, so selecting it makes every bounded call through it fail
+# instead of falling through to a mechanism that works. Probe it by running it
+# before selecting it.
 fm_external_timeout_path() {
   local name timeout_path
   for name in timeout gtimeout; do
     timeout_path=$(type -P "$name" 2>/dev/null) || true
-    if [ -n "$timeout_path" ] && [ -x "$timeout_path" ]; then
+    if [ -n "$timeout_path" ] && [ -x "$timeout_path" ] \
+      && "$timeout_path" 1 true >/dev/null 2>&1; then
       printf '%s\n' "$timeout_path"
       return 0
     fi
