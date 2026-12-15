@@ -1,0 +1,33 @@
+# Secret-scan configuration for this fork.
+#
+# The default ruleset stays fully enabled. The allowlist below names four EXACT
+# literal values that appear in upstream's own test suite as synthetic fixtures,
+# verified on 2026-12-15 while merging upstream into this fork:
+#
+#   tests/fm-agy-primary.test.sh         secret=0123456789abcdef...  (dummy hex)
+#   tests/fm-backend-t3code.test.sh      secret=fm-inherited-secret-7f3a
+#   tests/fm-dispatch-resolve.test.sh    test-key-9f1c2d3e-never-on-argv
+#   tests/fm-dispatch-resolve.test.sh    kc-effective-c07e5a12-never-on-argv
+#
+# Two of them literally encode "never-on-argv": they exist to assert that a
+# secret is NOT exposed on a command line. None is a real credential.
+#
+# gitleaks matches these against the detected secret VALUE, not the whole line,
+# so each pattern is the bare value anchored end to end.
+# These are matched as exact strings on purpose rather than by excluding the
+# test paths, so any genuine secret introduced into those same files is still
+# caught. Do not broaden this to a path or rule exclusion.
+
+title = "firstmate fork secret-scan config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exact synthetic credential fixtures from upstream's test suite"
+regexes = [
+  '''^0123456789abcdef0123456789abcdef$''',
+  '''^fm-inherited-secret-7f3a$''',
+  '''^test-key-9f1c2d3e-never-on-argv$''',
+  '''^kc-effective-c07e5a12-never-on-argv$''',
+]
