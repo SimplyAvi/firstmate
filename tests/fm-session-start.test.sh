@@ -2317,6 +2317,29 @@ EOF
   pass "the pure-Bash watchdog bounds session start, kills its hung grandchild, and emits the truncation contract"
 }
 
+test_timeout_selection_skips_installed_wrong_arch_binary() {
+  local fakebin="$TMP_ROOT/wrong-arch-timeout" mechanism status=0
+  mkdir -p "$fakebin"
+  cat > "$fakebin/timeout" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' '/bin/bash: /usr/local/bin/timeout: Bad CPU type in executable' >&2
+exit 126
+SH
+  cat > "$fakebin/gtimeout" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' '/bin/bash: /usr/local/bin/gtimeout: Bad CPU type in executable' >&2
+exit 126
+SH
+  chmod +x "$fakebin/timeout" "$fakebin/gtimeout"
+
+  mechanism=$(PATH="$fakebin:$BASE_PATH" bash -c '. "$1"; fm_timeout_mechanism' _ "$ROOT/bin/fm-timeout-lib.sh")
+  [ "$mechanism" = perl ] || fail "wrong-arch timeout binaries should fall through to perl, got '$mechanism'"
+  PATH="$fakebin:$BASE_PATH" bash -c '. "$1"; fm_run_timed 2 true' _ "$ROOT/bin/fm-timeout-lib.sh" || status=$?
+  expect_code 0 "$status" "wrong-arch timeout fallback"
+
+  pass "timeout selection skips installed binaries that cannot execute on this host"
+}
+
 test_portable_timeout_escalates_term_resistant_process() {
   local fakebin="$TMP_ROOT/portable-kill-after" driver status=0
   mkdir -p "$fakebin"
@@ -3297,6 +3320,7 @@ test_omp_diagnostic_accepts_prelock_loaded_marker
 test_pi_diagnostic_rejects_missing_turnend_guard_marker
 test_pi_diagnostic_rejects_previous_session_loaded_marker
 test_runtime_bound_truncates_loudly_and_exits_zero
+test_timeout_selection_skips_installed_wrong_arch_binary
 test_portable_timeout_escalates_term_resistant_process
 test_runtime_bound_leaves_a_healthy_digest_untouched
 test_runtime_bound_leaves_harness_ancestry_headroom
