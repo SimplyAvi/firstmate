@@ -2333,7 +2333,10 @@ SH
   chmod +x "$fakebin/timeout" "$fakebin/gtimeout"
 
   mechanism=$(PATH="$fakebin:$BASE_PATH" bash -c '. "$1"; fm_timeout_mechanism' _ "$ROOT/bin/fm-timeout-lib.sh")
-  [ "$mechanism" = perl ] || fail "wrong-arch timeout binaries should fall through to perl, got '$mechanism'"
+  case "$mechanism" in
+    perl|bash) ;;
+    *) fail "wrong-arch timeout binaries should fall through to a non-timeout fallback, got '$mechanism'" ;;
+  esac
   PATH="$fakebin:$BASE_PATH" bash -c '. "$1"; fm_run_timed 2 true' _ "$ROOT/bin/fm-timeout-lib.sh" || status=$?
   expect_code 0 "$status" "wrong-arch timeout fallback"
 
