@@ -204,6 +204,7 @@ Bearings invocation examples:
 - `/bearings file include PRs` combines the dated report with live PR enrichment.
 
 Agent-only reference skills live under `.agents/skills/` and are loaded by firstmate at the trigger points named in [`AGENTS.md`](AGENTS.md).
+For visible front-end work, see the [`frontend-experience-design` skill](.agents/skills/frontend-experience-design/SKILL.md) loaded by the trigger in `AGENTS.md`.
 
 ### Two-tier skill layout
 

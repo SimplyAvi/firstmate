@@ -178,6 +178,10 @@
       "audience": "agent-runtime"
     },
     {
+      "path": ".agents/skills/frontend-experience-design/SKILL.md",
+      "audience": "agent-runtime"
+    },
+    {
       "path": ".agents/skills/harness-adapters/SKILL.md",
       "audience": "agent-runtime"
     },
